@@ -12,7 +12,7 @@ if not errorlevel 1 (
   goto run
 )
 if /i not "%PROCESSOR_ARCHITECTURE%"=="AMD64" goto failed
-echo The editor and build tools need PowerShell 7.
+echo Setup needs PowerShell 7.
 choice /M "Download and verify a portable copy from Microsoft in this folder"
 if errorlevel 2 exit /b 1
 if not exist "%~dp0build\tools" mkdir "%~dp0build\tools"

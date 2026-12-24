@@ -234,7 +234,6 @@ static EFI_STATUS runtime(EFI_HANDLE image,int normal) {
     table=(UINTN*)(base+0x14f460);
     if(table[12]!=(UINTN)base+REF_INIT_RVA || table[13]!=(UINTN)base+REF_SHOW_RVA)
         return EFI_COMPROMISED_DATA;
-    if(progress_failed || !progress_file)return EFI_DEVICE_ERROR;
     s=boot->LocateProtocol(&esa_guid,0,&esa);
     hex_status(L"Initial ESA lookup result: ",s);
     if(s==EFI_NOT_FOUND) {
@@ -251,7 +250,6 @@ static EFI_STATUS runtime(EFI_HANDLE image,int normal) {
         s=writable_data(base);
         if(EFI_ERROR(s))return s;
         line(L"Exact registration path matched. Calling ASUS native ESA registration.\r\n");
-        if(progress_failed)return EFI_DEVICE_ERROR;
         registration=((ESA_SHOW)((UINTN)base+REF_REGISTER_RVA))();
         hex_status(L"ASUS registration returned: ",registration);
         esa=0;s=boot->LocateProtocol(&esa_guid,0,&esa);
@@ -267,7 +265,6 @@ static EFI_STATUS runtime(EFI_HANDLE image,int normal) {
         return EFI_COMPROMISED_DATA;
     line(L"Native ESA interface and both function pointers belong to exact ASUSTSE.\r\n");
     s=writable_data(base);if(EFI_ERROR(s)){line(L"BLOCKED: data not confirmed writable RAM. No protection bypass attempted.\r\n");return s;}
-    if(progress_failed || !progress_file){line(L"BLOCKED: progress log unavailable.\r\n");return EFI_DEVICE_ERROR;}
     configuration_snapshot();
     /* Read diagnostics only: never clear OEM initialized-state flags. */
     hex_status(L"Native initialized flag raw: ",base[0x1e28d0]);
@@ -276,7 +273,6 @@ static EFI_STATUS runtime(EFI_HANDLE image,int normal) {
     /* Recheck immediately before the only four RAM writes. */
     if(!reference_ok(base))return EFI_COMPROMISED_DATA;
     if(!normal)line(L"Applying four RAM navigation bytes: ASUS Advanced -> Intel Advanced; root FormId 2710 -> 0000.\r\n");
-    if(progress_failed)return EFI_DEVICE_ERROR;
     if(!normal) {
     saved[0]=base[0x1581c0];saved[1]=base[0x1581c1];saved[2]=base[0x1583d0];saved[3]=base[0x1583d1];
     navigation_edited=1;
@@ -288,7 +284,6 @@ static EFI_STATUS runtime(EFI_HANDLE image,int normal) {
         if(EFI_ERROR(s)){hex_status(L"BLOCKED: normal ASUS resource extension unavailable: ",s);goto cleanup;}
     }
     line(L"Checking native Setup session lifecycle.\r\n");
-    if(progress_failed){s=EFI_DEVICE_ERROR;goto cleanup;}
     /* ASUS init clears 0x158832 before checking initialized-state 0x1e28d0.
      * Do not repeat it when launched from an already initialized BIOS session.
      * Preserve ASUS globals; never force an initialized flag or free UI objects. */
@@ -323,10 +318,8 @@ static EFI_STATUS runtime(EFI_HANDLE image,int normal) {
         line(L"No voltage is applied automatically. Saving in BIOS changes persistent settings.\r\n");
     } else line(L"Opening hidden BIOS menus. Saving changes persistent settings.\r\n");
     line(L"This app requests no flash, voltage, lock, security or settings-save writes. OEM Setup callbacks still execute.\r\n");
-    if(progress_failed){s=EFI_DEVICE_ERROR;goto cleanup;}
     s=drain_pending_keys();
     if(EFI_ERROR(s))goto cleanup;
-    if(progress_failed){s=EFI_DEVICE_ERROR;goto cleanup;}
     s=((ESA_SHOW)table[13])();
     hex_status(L"Native Setup returned (raw return value): ",s);
     configuration_snapshot();
@@ -371,29 +364,32 @@ EFI_STATUS EFIAPI EfiMain(EFI_HANDLE image,EFI_SYSTEM_TABLE *st) {
      * watchdog result into the new USB log. Never enter Setup on failure. */
     watchdog=disable_boot_watchdog(L"Watchdog check at launcher entry");
     s=save_log(image,st,saved);
-    if(EFI_ERROR(s)){line(L"BLOCKED: could not open progress log on own USB.\r\n");goto done;}
-    line(L"Progress log: ");line(saved);line(L"\r\n");
+    if(EFI_ERROR(s)){
+        progress_failed=1;
+        if(!st->ConOut || !st->ConOut->OutputString)goto done;
+        line(L"Warning: USB logging unavailable. Screen diagnostics only.\r\n");
+    }else{
+        line(L"Progress log: ");line(saved);line(L"\r\n");
+    }
     if(EFI_ERROR(watchdog)){s=watchdog;goto done;}
     for(;;) {
         s=choose_route(&normal,&cancel);
         if(EFI_ERROR(s) || cancel)goto done;
         line(normal?L"Selected: normal ASUS BIOS with extended OEM offset range.\r\n":L"Selected: hidden BIOS menus.\r\n");
         s=runtime(image,normal);hex_status(L"Runtime result: ",s);
-        if(!EFI_ERROR(s) || progress_failed)break;
+        if(!EFI_ERROR(s))break;
         line(L"BIOS was not opened successfully. Remaining in USB menu; no automatic boot continuation.\r\n");
     }
 done:
     if(watchdog_disabled)line(L"Finished. Release keys, then press ENTER to return to firmware. Esc is ignored here.\r\n");
     else line(L"Watchdog disarm failed. Returning to the boot manager without an indefinite wait.\r\n");
     flush_progress();
-    if(progress_failed && !EFI_ERROR(s)) {
-        s=EFI_DEVICE_ERROR;
+    if(progress_failed) {
         if(st->ConOut)st->ConOut->OutputString(st->ConOut,L"Progress log failed; complete logging was not verified.\r\n");
     }
     if(progress_file){
         EFI_STATUS closed=progress_file->Close(progress_file);progress_file=0;
         if(EFI_ERROR(closed)) {
-            if(!EFI_ERROR(s))s=closed;
             if(st->ConOut)st->ConOut->OutputString(st->ConOut,L"Progress log close returned an error.\r\n");
         }
     }

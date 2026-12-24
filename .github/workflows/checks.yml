@@ -34,3 +34,6 @@ jobs:
       - name: Check portable media layout in a temporary folder
         shell: pwsh
         run: ./tests/Media.Tests.ps1
+      - name: Stage a local package without attached hardware
+        shell: pwsh
+        run: ./Setup.ps1 -NonInteractive -ZigPath ./build/compiler/ziglang/zig.exe -Edk2Path ./build/edk2

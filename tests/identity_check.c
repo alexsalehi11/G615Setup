@@ -56,6 +56,12 @@ int main(int argc, char **argv) {
     if (identity(&boot)) return 5;
     records[1][1]=4;
     if (identity(&boot)) return 6;
-    puts("PASS: 10 synthetic SMBIOS cases");
+    record(1,"  rog STRIX g16 g615jpr_G615JPR\t");
+    if (!identity(&boot)) return 7;
+    record(0,argv[1][10]=='0'?" g615jpr.320 ":" g615jpr.321 ");
+    if (!identity(&boot)) return 8;
+    record(1,"ROG Strix G16 G615JPR_G615JPRX");
+    if (identity(&boot)) return 9;
+    puts("PASS: 13 synthetic SMBIOS cases");
     return 0;
 }

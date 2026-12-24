@@ -19,7 +19,7 @@ foreach($bios in '320','321') {
     $image=& "$PSScriptRoot/Build.ps1" -Bios $bios -ZigPath $ZigPath -Edk2Path $Edk2Path
     $bytes=[IO.File]::ReadAllBytes($image.Path)
     $strings=[Text.Encoding]::Unicode.GetString($bytes)
-    foreach($line in "G615JPR BIOS $bios - choose a BIOS interface",'1 - Hidden BIOS menus','2 - Normal ASUS BIOS','0 - Exit USB') {
+    foreach($line in "G615JPR BIOS $bios - choose a BIOS interface",'1 - Hidden BIOS menus','2 - Normal ASUS BIOS','0 - Exit USB','Warning: USB logging unavailable.') {
         if (!$strings.Contains($line)) { throw "Missing menu text: $line" }
     }
     "BIOS $bios - x64 EFI menu validated - $($image.SHA256)"

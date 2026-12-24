@@ -2,9 +2,9 @@
 
 Extract the release to your PC. Start Setup.cmd as a regular user and build the launcher.
 
-Choose **C** to copy to an existing removable FAT32 data volume. **F** requests an optional Windows quick format first. **Formatting erases all files on that volume**. Back up the entire stick, disconnect other removable drives and verify the letter, label, size and disk number. Formatting requires a single existing USB data partition from 512 MiB to 32 GiB, administrator confirmation and a typed erase phrase. It never repartitions a disk. If Windows cannot verify the device or encryption status, stop and use a prepared FAT32 stick.
+Choose **C** to copy to an FAT32 USB data volume, including fixed USB storage. **F** requests an optional Windows quick format first. **Formatting erases all files on that volume**. Back up the entire stick, disconnect other removable drives and verify the letter, label, size and disk number. Formatting requires a single existing USB data partition from 512 MiB to 32 GiB, administrator confirmation and a typed erase phrase. It never repartitions a disk. If Windows cannot verify the device or encryption status, stop and use a prepared FAT32 stick.
 
-Use C for repeat copies. Matching files are verified and a different bootloader is preserved. Select the stick once in the firmware boot menu. Choose 1 for hidden menus, 2 for the extended editor range or 0 to exit. This installer places only G615Setup on the stick. It supports BIOS 320 and 321 on G615JPR.
+Use C for repeat copies. Matching files are verified. The recognized previous Auto launcher is backed up beside BOOTX64.EFI before an update. Unknown bootloaders are left alone. A changed image may require new Secure Boot authorization. Select the stick once in the firmware boot menu. Choose 1 for hidden menus, 2 for the extended editor range or 0 to exit. This installer places only G615Setup on the stick. It supports BIOS 320 and 321 on G615JPR.
 
 ## Secure Boot and BitLocker
 

@@ -17,7 +17,16 @@ static int record_string(EFI_SMBIOS_TABLE_HEADER *r,unsigned index,CHAR8 out[256
     return 0;
 }
 static int ascii_eq(const CHAR8 *a,const CHAR8 *b) {
-    UINTN i=0; while(a[i] && b[i] && a[i]==b[i]) i++; return a[i]==b[i];
+    /* Ignore OEM padding and ASCII case only. Keep the full model and revision. */
+    while (*a==' ' || *a=='\t') ++a;
+    while (*b) {
+        CHAR8 x=*a++, y=*b++;
+        if (x>='a' && x<='z') x-=32;
+        if (y>='a' && y<='z') y-=32;
+        if (x!=y) return 0;
+    }
+    while (*a==' ' || *a=='\t') ++a;
+    return !*a;
 }
 static int identity(EFI_BOOT_SERVICES *bs) {
     EFI_SMBIOS_PROTOCOL *smb=0; EFI_SMBIOS_TABLE_HEADER *rec=0;

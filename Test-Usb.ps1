@@ -11,6 +11,13 @@ function Reject([scriptblock]$Action){
 $partition=[pscustomobject]@{DiskNumber=5;MbrType=12;PartitionNumber=1;Offset=1MB;Size=8GB;IsHidden=$false}
 $disk=[pscustomobject]@{Number=5;UniqueId='example';NumberOfPartitions=1;PartitionStyle='MBR';BusType='USB';IsSystem=$false}
 $volume=[pscustomobject]@{DriveType='Removable';UniqueId='fake';HealthStatus='Healthy';Size=8GB;FileSystem='FAT32'}
+$volume.DriveType='Fixed'
+$null=Get-G615Usb Z
+Reject {Get-G615Usb Z -Erase}
+$disk.BusType='NVMe'
+Reject {Get-G615Usb Z}
+$disk.BusType='USB'
+$volume.DriveType='Removable'
 $before=Get-G615Usb Z
 if((Get-G615Usb Z -Erase).Id -ne $before.Id){throw 'Inconsistent identity'}
 $disk.UniqueId='replacement'

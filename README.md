@@ -17,9 +17,9 @@ There is no automatic selection. Option 2 changes the **editor limit** in memory
 1. [Download the source ZIP](https://github.com/alexsalehi11/G615Setup/releases/latest) and extract it to a short writable local path. Open **Setup.cmd** as a regular user.
 2. Allow the verified downloads if you need them. Setup can obtain portable PowerShell 7, Zig 0.13.0 and EDK II headers. It checks pinned SHA-256 digests before extraction. Python and a system-wide compiler are unnecessary.
 3. Setup builds an unsigned x64 UEFI application and produces a local **build/Media-…** folder. The folder contains **EFI/BOOT/BOOTX64.EFI** and an empty **G615-Logs** directory. You can prepare it on another x64 Windows PC.
-4. To copy to a dedicated removable FAT32 drive, select its letter and confirm the displayed target. Press Enter to keep the local folder instead. The copy verifies the destination and refuses to replace a different bootloader. Choose **C** for copy only or **F** for an optional quick format before copying. **F erases all data on the chosen USB volume.** Boot order is unchanged.
+4. To copy to a dedicated FAT32 USB drive, select its letter and confirm the displayed target. Press Enter to keep the local folder instead. The copy verifies the destination and backs up and updates the recognized previous Auto launcher. Unrecognized bootloaders are preserved. Choose **C** for copy only or **F** for an optional quick format before copying. **F erases all data on the chosen USB volume.** Boot order is unchanged.
 
-[USB instructions, Secure Boot menu map and BitLocker precautions](BOOT.md). Repeat installs verify matching files and refuse conflicts.
+[USB instructions, Secure Boot menu map and BitLocker precautions](BOOT.md). Copy supports removable and fixed USB data volumes. Formatting is restricted to eligible removable drives. Repeat installs verify matching files. New images may require fresh Secure Boot approval.
 
 The launcher checks the actual machine when it starts. Both version checks must agree on exactly one supported target before the menu opens. No release changes firmware trust settings. Use only firmware-approved applications. Keep a normal recovery path available and avoid experimenting on your only boot medium.
 
@@ -55,17 +55,17 @@ $edk = (Resolve-Path ../edk2-edk2-stable202502).Path
 
 To build just one target, run `./Build.ps1 -Bios 321 -ZigPath $zig -Edk2Path $edk` or select 320. Build output is local and ignored by Git. Neither command installs or boots an EFI application.
 
-The offline checks exercise 234 parser cases, 16 dispatch cases, 6 log-directory cases and 10 synthetic SMBIOS cases per target, including mismatched models, versions and missing records. They also inspect each output’s PE architecture, UEFI subsystem and menu text. The parser fixture tests reference data in isolation. It does not execute the live Setup route.
+The offline checks exercise 234 parser cases, 16 dispatch cases, 6 log-directory cases and 13 synthetic SMBIOS cases per target, including mismatched models, versions and missing records. They also inspect each output’s PE architecture, UEFI subsystem and menu text. The parser fixture tests reference data in isolation. It does not execute the live Setup route.
 
 ## Validation limits
 
 Only the two exact G615JPR firmware identifiers above are recognized. The 320 and 321 reference samples each matched all nine navigation and two Setup resource checks against the corresponding offline module images. This is a static compatibility check, not a hardware boot test. A new ASUS firmware release needs its own validation. [ASUS firmware downloads](https://www.asus.com/us/supportonly/g615jpr/helpdesk_bios/).
 
-To test staging on a disposable local folder without any USB access, run `./tests/Media.Tests.ps1`. For a noninteractive local build, pass the compiler and EDK II paths to Setup.ps1 with -NonInteractive. The optional removable-drive copy is interactive only.
+To test staging on a disposable local folder without any USB access, run `./tests/Media.Tests.ps1`. For a noninteractive local build, pass the compiler and EDK II paths to Setup.ps1 with -NonInteractive. The optional USB copy is interactive only.
 
 The original v13 and v14 source trees were checked against their source manifests. Before correcting a stale diagnostic label, the rebuilt 321 image matched the archived v14 image except for the PE timestamp. The 320 rebuild differed from the archived v13 binary beyond its timestamp. Neither archived binary is included. Neither public build has been boot-tested as part of this release.
 
-The launcher creates the log directory on its own volume if it is absent. It stops on read-only media or if a file blocks the directory. It records diagnostic details in numbered files and stops if it cannot initialize logging. Treat these logs as private. Do not attach raw logs, machine identifiers, recovery material, or firmware images to issues.
+The launcher creates the log directory on its own volume if it is absent. It never overwrites numbered logs. On read-only media, after 1,000 logs or on a logging failure, screen diagnostics remain available. No log failure overrides a hardware, watchdog or firmware integrity check. Treat these logs as private. Do not attach raw logs, machine identifiers, recovery material, or firmware images to issues.
 
 ## Contributing
 
