@@ -8,7 +8,6 @@ A two-mode UEFI setup launcher for the **ASUS ROG Strix G16 G615JPR**. The defau
 | --- | --- | --- |
 | 1 | Hidden BIOS menus | Opens the firmware’s own Setup interface with additional navigation entries. |
 | 2 | Extended undervolt range | Opens the standard Setup interface with a wider negative core-offset input range. The original sign restriction remains in place. |
-| 3 | Optional G615UV on BIOS 321 | Launches the separately installed USB app, which can apply offsets and start Windows. |
 | 0 | Exit | Returns control to firmware. |
 
 There is no automatic selection. Option 2 changes the **editor limit** in memory. It does not apply an offset, disable CPU undervolt protection or guarantee that a value will be accepted. The 255 mV field ceiling is not a tuning recommendation.
@@ -20,7 +19,7 @@ There is no automatic selection. Option 2 changes the **editor limit** in memory
 3. Setup builds an unsigned x64 UEFI application and produces a local **build/Media-…** folder. The folder contains **EFI/BOOT/BOOTX64.EFI** and an empty **G615-Logs** directory. You can prepare it on another x64 Windows PC.
 4. To copy to a dedicated removable FAT32 drive, select its letter and confirm the displayed target. Press Enter to keep the local folder instead. The copy verifies the destination and refuses to replace a different bootloader. Choose **C** for copy only or **F** for an optional quick format before copying. **F erases all data on the chosen USB volume.** Boot order is unchanged.
 
-[Shared USB instructions, Secure Boot screenshots and BitLocker precautions](BOOT.md). Install G615UV separately with **U** on BIOS 321. Repeat installs verify matching files and refuse conflicts.
+[USB instructions, Secure Boot screenshots and BitLocker precautions](BOOT.md). Repeat installs verify matching files and refuse conflicts.
 
 The launcher checks the actual machine when it starts. Both version checks must agree on exactly one supported target before the menu opens. No release changes firmware trust settings. Use only firmware-approved applications. Keep a normal recovery path available and avoid experimenting on your only boot medium.
 

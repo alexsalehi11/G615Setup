@@ -27,11 +27,11 @@ Get-Volume | Where-Object DriveType -eq Removable | Format-Table DriveLetter,Fil
 if(!$UsbDrive){$UsbDrive=(Read-Host 'USB letter').Trim().TrimEnd(':')}
 $target=Get-G615Usb $UsbDrive -Erase:($action -eq 'F')
 if($action -eq 'F'){
-    Write-Warning "Erase all files on $($target.Description), including any G615UV installation?"
+    Write-Warning "Erase all files on $($target.Description)?"
     if((Read-Host 'Type FORMAT to request the administrator confirmation') -cne 'FORMAT'){return}
     Invoke-G615Admin 'FormatUsb.ps1' @($UsbDrive,$target.Id)
 }
 if((Read-Host "Install G615Setup on $($target.Description)? Type COPY") -cne 'COPY'){return}
 if((Get-G615Usb $UsbDrive).Id -ne $target.Id){throw 'USB changed.'}
 New-G615Media ($UsbDrive+':\') $image
-Write-Host 'G615Setup verified. To add G615UV, choose USB in its setup without reformatting.'
+Write-Host 'G615Setup verified.'

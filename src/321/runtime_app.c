@@ -339,49 +339,12 @@ cleanup:
     if(EFI_ERROR(cleanup))return cleanup;
     return s;
 }
-/* The optional sibling is an application, loaded under normal firmware policy. */
-static EFI_STATUS launch_uv(EFI_HANDLE image) {
-    EFI_LOADED_IMAGE_PROTOCOL *li=NULL;
-    EFI_GUID dp=EFI_DEVICE_PATH_PROTOCOL_GUID;
-    UINT8 *src=NULL, *buf=NULL;
-    EFI_HANDLE child=NULL;
-    static CHAR16 file[]=L"\\EFI\\G615UV\\uv.efi";
-    if(EFI_ERROR(boot->HandleProtocol(image,&loaded_guid,(VOID**)&li)) || !li || !li->DeviceHandle ||
-       EFI_ERROR(boot->HandleProtocol(li->DeviceHandle,&dp,(VOID**)&src)) || !src)return EFI_NOT_FOUND;
-    UINTN i=0, len=4+sizeof(file);
-    while(i<=4092) {
-        UINTN n=src[i+2]+256u*src[i+3];
-        if(n<4 || n>4096-i)return EFI_LOAD_ERROR;
-        if(src[i]==END_DEVICE_PATH_TYPE){
-            if(n!=4 || src[i+1]!=END_ENTIRE_DEVICE_PATH_SUBTYPE)return EFI_LOAD_ERROR;
-            break;
-        }
-        i+=n;
-    }
-    if(!i || i>4092)return EFI_LOAD_ERROR;
-    EFI_STATUS s=boot->AllocatePool(EfiBootServicesData,i+len+4,(VOID**)&buf);
-    if(EFI_ERROR(s)||!buf)return EFI_OUT_OF_RESOURCES;
-    boot->CopyMem(buf,src,i);
-    buf[i]=MEDIA_DEVICE_PATH;buf[i+1]=MEDIA_FILEPATH_DP;
-    buf[i+2]=(UINT8)len;buf[i+3]=(UINT8)(len>>8);
-    boot->CopyMem(buf+i+4,file,sizeof(file));
-    boot->CopyMem(buf+i+len,src+i,4);
-    s=boot->LoadImage(FALSE,image,(EFI_DEVICE_PATH_PROTOCOL*)buf,NULL,0,&child);
-    boot->FreePool(buf);
-    if(EFI_ERROR(s)){
-        if(child && child!=image)boot->UnloadImage(child);
-        return s;
-    }
-    if(!child || child==image)return EFI_LOAD_ERROR;
-    return boot->StartImage(child,NULL,NULL);
-}
-static EFI_STATUS choose_route(int *normal,int *cancel,int allow_uv) {
+static EFI_STATUS choose_route(int *normal,int *cancel) {
     EFI_STATUS s;EFI_INPUT_KEY k;UINTN which;
     *cancel=0;*normal=0;
     line(L"\r\nG615JPR BIOS 321 - choose a BIOS interface\r\n");
     line(L"1 - Hidden BIOS menus (existing route)\r\n");
     line(L"2 - Normal ASUS BIOS, extended Core offset: magnitude 0-255 mV, original minus-only prefix\r\n");
-    if(allow_uv)line(L"3 - Run optional G615UV from this USB (applies profile and starts Windows)\r\n");
     line(L"0 - Exit USB (firmware may continue booting Windows)\r\n");
     line(L"No automatic choice. No offsets are applied by this launcher.\r\n");
     line(L"The range is an input limit, not a stability recommendation.\r\n");
@@ -394,7 +357,6 @@ static EFI_STATUS choose_route(int *normal,int *cancel,int allow_uv) {
         if(k.ScanCode==0 && (k.UnicodeChar==L'1' || k.UnicodeChar==L'2')) {
             *normal=k.UnicodeChar==L'2';return EFI_SUCCESS;
         }
-        if(allow_uv && !k.ScanCode && k.UnicodeChar==L'3'){*normal=3;return EFI_SUCCESS;}
         if(k.ScanCode==0 && k.UnicodeChar==L'0'){*cancel=1;return EFI_SUCCESS;}
     }
 }
@@ -412,19 +374,9 @@ EFI_STATUS EFIAPI EfiMain(EFI_HANDLE image,EFI_SYSTEM_TABLE *st) {
     if(EFI_ERROR(s)){line(L"BLOCKED: could not open progress log on own USB.\r\n");goto done;}
     line(L"Progress log: ");line(saved);line(L"\r\n");
     if(EFI_ERROR(watchdog)){s=watchdog;goto done;}
-    int first=1;
     for(;;) {
-        s=choose_route(&normal,&cancel,first);
+        s=choose_route(&normal,&cancel);
         if(EFI_ERROR(s) || cancel)goto done;
-        if(normal==3){
-            flush_progress();
-            if(progress_failed || !progress_file){s=EFI_DEVICE_ERROR;goto done;}
-            s=progress_file->Close(progress_file);progress_file=NULL;
-            if(!EFI_ERROR(s))s=launch_uv(image);
-            hex_status(L"G615UV returned or unavailable. Check EFI\\G615UV\\uv.efi: ",s);
-            goto done;
-        }
-        first=0;
         line(normal?L"Selected: normal ASUS BIOS with extended OEM offset range.\r\n":L"Selected: hidden BIOS menus.\r\n");
         s=runtime(image,normal);hex_status(L"Runtime result: ",s);
         if(!EFI_ERROR(s) || progress_failed)break;

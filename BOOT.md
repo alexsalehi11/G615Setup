@@ -1,28 +1,14 @@
-# Using both tools on one USB
+# Prepare a G615Setup USB
 
-Use a spare drive and keep a working Windows Boot Manager entry. This is an experimental source build. An unstable voltage profile can corrupt data. Keep your normal boot path available even after successful tests.
+Extract the release to your PC. Start Setup.cmd as a regular user and build the launcher.
 
-1. Extract [G615Setup](https://github.com/alexsalehi11/G615Setup/releases/latest) and [G615UV](https://github.com/alexsalehi11/G615UV/releases/latest) into separate folders on your PC. Start each Setup.cmd as a regular user.
-2. In G615Setup choose **C** to copy to an existing removable FAT32 data volume. **F** requests an optional Windows quick format first. **Formatting erases all files on that volume**, including an earlier UV installation. Back up the entire stick, disconnect other removable drives and verify the letter, label, size and disk number. Formatting requires a single existing USB data partition from 512 MiB to 32 GiB, administrator confirmation and a typed erase phrase. It never repartitions a disk. If Windows cannot verify the device or encryption status, stop and use a prepared FAT32 stick.
-3. On the supported G615JPR running BIOS 321, choose **U** in G615UV. Select the same drive and confirm COPY. Each tool owns a separate path. Repeat in either order without formatting. Identical files are verified again. A different loader or package stops the copy. Back up earlier versions and use a clean target for a changed build. Never delete an unknown bootloader.
-4. Select the USB once from the firmware boot menu. On 321, choose **1** or **2** for the two Setup interfaces, **3** to run the separate UV application and start Windows, or **0** to exit. Option 3 only appears before entering a Setup interface. Restart before switching from firmware editing to UV. Only use a stick you control. The menu does not authenticate the sibling binary itself. Firmware image policy still applies.
-5. BIOS 320 supports only the two Setup interfaces. UV requires BIOS 321, i9-14900HX, 24 cores and 32 threads. USB handoff requires firmware to expose the USB device path and exactly one eligible NVMe GPT system partition with Windows Boot Manager. RAID/VMD, missing partition protocols and multi-boot layouts may prevent handoff. If loading fails, remove the stick and boot Windows directly.
+Choose **C** to copy to an existing removable FAT32 data volume. **F** requests an optional Windows quick format first. **Formatting erases all files on that volume**. Back up the entire stick, disconnect other removable drives and verify the letter, label, size and disk number. Formatting requires a single existing USB data partition from 512 MiB to 32 GiB, administrator confirmation and a typed erase phrase. It never repartitions a disk. If Windows cannot verify the device or encryption status, stop and use a prepared FAT32 stick.
 
-| File | Purpose |
-| --- | --- |
-| EFI/BOOT/BOOTX64.EFI | G615Setup removable launcher |
-| EFI/G615UV/uv.efi | Optional UV app |
-| EFI/G615UV/uv.cfg and uv.skin | Local profile and artwork |
-
-## Install UV on the PC instead
-
-Choose **P** in G615UV. Review the target and confirm INSTALL PC in the administrator window. Setup checks for a unique Windows GPT EFI system partition, Windows Boot Manager and enough room to leave 64 MiB free. It stages the three files together, checks their hashes and renames the directory into place. It never formats this partition or changes the boot order.
-
-Copying the files does **not** enable automatic startup. If your firmware offers a one-time EFI file picker, choose **EFI/G615UV/uv.efi**. Otherwise use the shared USB menu. Keep normal Windows Boot Manager as the default. To stop using UV, boot Windows directly. To remove an unused copy, back it up and remove only the G615UV folder you created after confirming nothing boots from it.
+Use C for repeat copies. Matching files are verified and a different bootloader is preserved. Select the stick once in the firmware boot menu. Choose 1 for hidden menus, 2 for the extended editor range or 0 to exit. This installer places only G615Setup on the stick. It supports BIOS 320 and 321 on G615JPR.
 
 ## Secure Boot and BitLocker
 
-These builds are unsigned. Secure Boot may reject either application. Prefer keeping it enabled and using preview mode or an image approved by your device administrator. We have no verified hidden-menu enrollment procedure for this model. Do not clear Secure Boot keys or the TPM, import someone else's keys or trust an unknown image.
+These builds are unsigned. Secure Boot may reject the application. Prefer keeping it enabled and using preview mode or an image approved by your device administrator. We have no verified hidden-menu enrollment procedure for this model. Do not clear Secure Boot keys or the TPM, import someone else's keys or trust an unknown image.
 
 Before changing boot settings, check Device Encryption or BitLocker. Verify access to the [matching recovery key](https://support.microsoft.com/en-us/windows/security/encryption/find-your-bitlocker-recovery-key) on another device, away from the test USB. Boot changes can trigger recovery. Never share the key in an issue. On a managed PC, contact IT.
 
