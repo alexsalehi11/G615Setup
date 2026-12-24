@@ -16,7 +16,21 @@ For a planned test on your own device, follow [Microsoft's BitLocker suspension 
 
 If you choose to temporarily disable Secure Boot, follow the [ASUS illustrated instructions](https://www.asus.com/support/faq/1050047/). With the PC off, hold F2 while powering on. Use F7 for Advanced settings if needed, then Security → Secure Boot → Secure Boot Control → Disabled. Save with F10. Menu names vary. Stop if the controls differ. After testing, remove the USB, restore Secure Boot Control to Enabled and save. Boot Windows normally, check Secure Boot State in msinfo32 and resume BitLocker protection. Verify it is on.
 
-ASUS example screens, not photos of this specific laptop: [Advanced settings](https://km-ap.asus.com/uploads/PhotoLibrarys/8a53fc79-6a00-4a96-8408-a7e886967aef/20230320162910995_ZH_1.png) · [Security](https://km-ap.asus.com/uploads/PhotoLibrarys/8a53fc79-6a00-4a96-8408-a7e886967aef/20230320163108307_ZH_2.png) · [Secure Boot Control](https://km-ap.asus.com/uploads/PhotoLibrarys/8a53fc79-6a00-4a96-8408-a7e886967aef/20230320163220279_ZH_3.png)
+### Secure Boot screenshots
+
+[ASUS example screens](https://www.asus.com/support/faq/1050047/) may differ from your G615JPR firmware.
+
+**1. Open Advanced settings with F7**
+
+![ASUS UEFI step 1 — Open Advanced settings with F7](https://km-ap.asus.com/uploads/PhotoLibrarys/8a53fc79-6a00-4a96-8408-a7e886967aef/20230320162910995_ZH_1.png)
+
+**2. Select Security → Secure Boot**
+
+![ASUS UEFI step 2 — Select Security → Secure Boot](https://km-ap.asus.com/uploads/PhotoLibrarys/8a53fc79-6a00-4a96-8408-a7e886967aef/20230320163108307_ZH_2.png)
+
+**3. Locate Secure Boot Control**
+
+![ASUS UEFI step 3 — Locate Secure Boot Control](https://km-ap.asus.com/uploads/PhotoLibrarys/8a53fc79-6a00-4a96-8408-a7e886967aef/20230320163220279_ZH_3.png)
 
 ## Validation boundary
 

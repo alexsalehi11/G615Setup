@@ -35,6 +35,22 @@ Both builds check the machine identity and expected firmware layout. The menu ch
 
 **Experimental, source only.** The USB preparation tool builds locally. It does not include a firmware update or a signed boot package. The launcher uses native OEM routines and temporarily modifies loaded Setup data in RAM. It attempts to restore those changes on return. Settings you save in Setup can persist. An invalid configuration can prevent startup or cause data loss. Review your recovery options before changing firmware settings. Keep boot protections and recovery keys under your own control.
 
+## Secure Boot screenshots
+
+These [ASUS reference screens](https://www.asus.com/support/faq/1050047/) illustrate the menu path. Your G615JPR firmware may look different. Before changing settings, [check BitLocker and recovery access](BOOT.md#secure-boot-and-bitlocker).
+
+**1. Open Advanced settings with F7**
+
+![ASUS UEFI step 1 — Open Advanced settings with F7](https://km-ap.asus.com/uploads/PhotoLibrarys/8a53fc79-6a00-4a96-8408-a7e886967aef/20230320162910995_ZH_1.png)
+
+**2. Select Security → Secure Boot**
+
+![ASUS UEFI step 2 — Select Security → Secure Boot](https://km-ap.asus.com/uploads/PhotoLibrarys/8a53fc79-6a00-4a96-8408-a7e886967aef/20230320163108307_ZH_2.png)
+
+**3. Locate Secure Boot Control**
+
+![ASUS UEFI step 3 — Locate Secure Boot Control](https://km-ap.asus.com/uploads/PhotoLibrarys/8a53fc79-6a00-4a96-8408-a7e886967aef/20230320163220279_ZH_3.png)
+
 ## Build and check offline
 
 Use Windows x64, PowerShell 7, [Zig 0.13.0](https://ziglang.org/download/) and the [EDK II stable 202502](https://github.com/tianocore/edk2/tree/edk2-stable202502) source tree. Set the two variables below to your local paths. The EDK II directory must contain MdePkg/Include.
