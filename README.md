@@ -19,7 +19,7 @@ There is no automatic selection. Option 2 changes the **editor limit** in memory
 3. Setup builds an unsigned x64 UEFI application and produces a local **build/Media-…** folder. The folder contains **EFI/BOOT/BOOTX64.EFI** and an empty **G615-Logs** directory. You can prepare it on another x64 Windows PC.
 4. To copy to a dedicated removable FAT32 drive, select its letter and confirm the displayed target. Press Enter to keep the local folder instead. The copy verifies the destination and refuses to replace a different bootloader. Choose **C** for copy only or **F** for an optional quick format before copying. **F erases all data on the chosen USB volume.** Boot order is unchanged.
 
-[USB instructions, Secure Boot screenshots and BitLocker precautions](BOOT.md). Repeat installs verify matching files and refuse conflicts.
+[USB instructions, Secure Boot menu map and BitLocker precautions](BOOT.md). Repeat installs verify matching files and refuse conflicts.
 
 The launcher checks the actual machine when it starts. Both version checks must agree on exactly one supported target before the menu opens. No release changes firmware trust settings. Use only firmware-approved applications. Keep a normal recovery path available and avoid experimenting on your only boot medium.
 
@@ -35,21 +35,13 @@ Both builds check the machine identity and expected firmware layout. The menu ch
 
 **Experimental, source only.** The USB preparation tool builds locally. It does not include a firmware update or a signed boot package. The launcher uses native OEM routines and temporarily modifies loaded Setup data in RAM. It attempts to restore those changes on return. Settings you save in Setup can persist. An invalid configuration can prevent startup or cause data loss. Review your recovery options before changing firmware settings. Keep boot protections and recovery keys under your own control.
 
-## Secure Boot screenshots
+## G615JPR Secure Boot menu
 
-These [ASUS reference screens](https://www.asus.com/support/faq/1050047/) illustrate the menu path. Your G615JPR firmware may look different. Before changing settings, [check BitLocker and recovery access](BOOT.md#secure-boot-and-bitlocker).
+[Read the recovery precautions and enrollment steps](BOOT.md#secure-boot-and-bitlocker) before changing firmware settings. This diagram uses menu labels from the G615JPR 320 and 321 firmware. G615Setup supports both revisions.
 
-**1. Open Advanced settings with F7**
+![G615JPR extended Security menu and the two enrollment options](docs/secure-boot.svg)
 
-![ASUS UEFI step 1 — Open Advanced settings with F7](https://km-ap.asus.com/uploads/PhotoLibrarys/8a53fc79-6a00-4a96-8408-a7e886967aef/20230320162910995_ZH_1.png)
-
-**2. Select Security → Secure Boot**
-
-![ASUS UEFI step 2 — Select Security → Secure Boot](https://km-ap.asus.com/uploads/PhotoLibrarys/8a53fc79-6a00-4a96-8408-a7e886967aef/20230320163108307_ZH_2.png)
-
-**3. Locate Secure Boot Control**
-
-![ASUS UEFI step 3 — Locate Secure Boot Control](https://km-ap.asus.com/uploads/PhotoLibrarys/8a53fc79-6a00-4a96-8408-a7e886967aef/20230320163220279_ZH_3.png)
+For the unsigned build, **Enroll Efi Image** applies to one reviewed `EFI/BOOT/BOOTX64.EFI` image. Certificate enrollment is a separate option for signed builds.
 
 ## Build and check offline
 

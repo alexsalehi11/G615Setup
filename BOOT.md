@@ -8,29 +8,30 @@ Use C for repeat copies. Matching files are verified and a different bootloader 
 
 ## Secure Boot and BitLocker
 
-These builds are unsigned. Secure Boot may reject the application. Prefer keeping it enabled and using preview mode or an image approved by your device administrator. We have no verified hidden-menu enrollment procedure for this model. Do not clear Secure Boot keys or the TPM, import someone else's keys or trust an unknown image.
+These builds are unsigned. Secure Boot can reject them. Keep normal Windows Boot Manager available. Do not clear keys, reset the TPM or replace the factory trust databases.
 
 Before changing boot settings, check Device Encryption or BitLocker. Verify access to the [matching recovery key](https://support.microsoft.com/en-us/windows/security/encryption/find-your-bitlocker-recovery-key) on another device, away from the test USB. Boot changes can trigger recovery. Never share the key in an issue. On a managed PC, contact IT.
 
 For a planned test on your own device, follow [Microsoft's BitLocker suspension and resumption guide](https://learn.microsoft.com/en-us/troubleshoot/windows-client/windows-security/suspend-bitlocker-protection-non-microsoft-updates). Suspension temporarily reduces protection. Keep the PC in your possession and check the protection state before each restart because it can resume automatically.
 
-If you choose to temporarily disable Secure Boot, follow the [ASUS illustrated instructions](https://www.asus.com/support/faq/1050047/). With the PC off, hold F2 while powering on. Use F7 for Advanced settings if needed, then Security → Secure Boot → Secure Boot Control → Disabled. Save with F10. Menu names vary. Stop if the controls differ. After testing, remove the USB, restore Secure Boot Control to Enabled and save. Boot Windows normally, check Secure Boot State in msinfo32 and resume BitLocker protection. Verify it is on.
+### G615JPR hidden menu
 
-### Secure Boot screenshots
+![G615JPR extended Security menu and the two enrollment options](docs/secure-boot.svg)
 
-[ASUS example screens](https://www.asus.com/support/faq/1050047/) may differ from your G615JPR firmware.
+Both BIOS 320 and 321 contain two Security screens. The extended path is **G615Setup → 1 (Hidden BIOS menus) → Security → Secure Boot**. Look for **Secure Boot Mode**. If you see **Secure Boot Control** alone, you are on the standard ASUS page. Do not use Reset To Setup Mode to try to expose more options.
 
-**1. Open Advanced settings with F7**
+**Getting into the launcher.** An unsigned G615Setup cannot authorize itself before it runs. If firmware refuses it, use an already trusted route or, on your own PC after the recovery checks above, follow [ASUS guidance](https://www.asus.com/support/faq/1050047/) for temporary testing. In regular firmware setup, use Security → Secure Boot → Secure Boot Control → Disabled only if that control is present. Save and restart. Keep physical control of the PC and use only media you trust.
 
-![ASUS UEFI step 1 — Open Advanced settings with F7](https://km-ap.asus.com/uploads/PhotoLibrarys/8a53fc79-6a00-4a96-8408-a7e886967aef/20230320162910995_ZH_1.png)
+In the extended menu, **Secure Boot Mode → Custom** makes **Key Management** available when firmware policy allows. Custom mode and disabling Secure Boot are separate settings. Record the current settings first. If a prompt proposes clearing, replacing or resetting keys, cancel. Treat database edits as persistent even before leaving Setup.
 
-**2. Select Security → Secure Boot**
+### Choose one trust scope
 
-![ASUS UEFI step 2 — Select Security → Secure Boot](https://km-ap.asus.com/uploads/PhotoLibrarys/8a53fc79-6a00-4a96-8408-a7e886967aef/20230320163108307_ZH_2.png)
+- **One unsigned build.** In Key Management choose **Enroll Efi Image**. Select the volume containing the reviewed `EFI/BOOT/BOOTX64.EFI` and confirm only that image. If the picker cannot see the intended partition, use a byte-identical copy on accessible FAT32 media. The firmware calculates the PE/COFF image hash for the allowed database (db). A changed image may need fresh enrollment. A plain file checksum is not the enrollment input.
+- **Your own signed builds.** Only if you already sign the EFI application, look for **Key Management → Authorized Signatures (db) → Append → Public Key Certificate**. Select the public X.509 certificate in DER format matching the signer. The file picker and format question may appear in either order. Never place the private key on the stick. This extends trust to other images signed by that key. Importing a certificate alone cannot authorize this unsigned build. Leave PK, KEK and dbx alone. [Microsoft guidance on Secure Boot keys](https://learn.microsoft.com/windows-hardware/manufacture/desktop/windows-secure-boot-key-creation-and-management-guidance?view=windows-11).
 
-**3. Locate Secure Boot Control**
+**After testing**, remove the USB, restore Secure Boot Control to Enabled if changed and save. Avoid accepting a factory-key reset when leaving Custom mode. Boot Windows normally, check Secure Boot State in msinfo32, resume BitLocker and verify protection is on. If the image is refused, use normal Windows Boot Manager and verify the entry before trying again.
 
-![ASUS UEFI step 3 — Locate Secure Boot Control](https://km-ap.asus.com/uploads/PhotoLibrarys/8a53fc79-6a00-4a96-8408-a7e886967aef/20230320163220279_ZH_3.png)
+**Evidence.** The G615JPR 320 and 321 Setup forms link Security (0x2714) → Secure Boot (0x2972) → Key Management (0x297C). Both include Enroll Efi Image. The separate ASUS branch is 0x2A77 → 0x2A9D → 0x2AA1. The certificate actions are firmware dialog labels whose runtime sequence has not been tested here. This is a menu map, not a photograph. G615Setup supports both revisions.
 
 ## Validation boundary
 

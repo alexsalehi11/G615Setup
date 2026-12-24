@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 382" width="960" height="382" role="img" aria-labelledby="title">
+<title id="title">G615JPR BIOS 320 and 321 extended Secure Boot menu map</title>
+<rect width="960" height="382" rx="14" fill="#101721"/>
+<g font-family="Arial, sans-serif" fill="#f4f7fd">
+<text x="32" y="37" font-size="16" font-weight="bold" fill="#85dad3">G615JPR   /   BIOS 320 + 321    ·    MENU MAP</text>
+<text x="32" y="80" font-size="26" font-weight="bold">1  Hidden BIOS menus   →   Security   →   Secure Boot</text>
+<text x="32" y="117" font-size="20">Secure Boot Mode  →  Custom     •     Key Management</text>
+<path d="M480 132 V149 H251 V165 M480 149 H709 V165" fill="none" stroke="#8093ac" stroke-width="2"/>
+<rect x="30" y="165" width="440" height="160" fill="#193536" rx="10"/>
+<rect x="490" y="165" width="440" height="160" fill="#1e2c42" rx="10"/>
+<g font-size="16" font-weight="bold">
+<text x="52" y="197" fill="#90e4d6">ONE REVIEWED EFI BUILD</text>
+<text x="512" y="197" fill="#a8caff">TRUST A SIGNING CERTIFICATE</text>
+</g>
+<g font-size="22" font-weight="bold">
+<text x="52" y="235">Enroll Efi Image</text>
+<text x="512" y="235">Authorized Signatures (db)</text>
+</g>
+<g font-size="18">
+<text x="52" y="267">Select the exact .efi file.</text>
+<text x="52" y="296">Firmware calculates its image hash.</text>
+<text x="512" y="267">Append → Public Key Certificate</text>
+<text x="512" y="296">Only for images signed with that key.</text>
+</g>
+<text x="32" y="359" font-size="16" fill="#c5d2e3">Firmware labels verified offline. Prompts can vary. Read the BitLocker precautions before changing settings.</text>
+</g>
+</svg>
