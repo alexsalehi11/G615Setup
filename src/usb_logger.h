@@ -1,5 +1,6 @@
 #include <Protocol/LoadedImage.h>
 #include <Protocol/SimpleFileSystem.h>
+#include "log_directory.h"
 
 static EFI_GUID loaded_guid=EFI_LOADED_IMAGE_PROTOCOL_GUID;
 static EFI_GUID fs_guid=EFI_SIMPLE_FILE_SYSTEM_PROTOCOL_GUID;
@@ -43,6 +44,8 @@ static EFI_STATUS save_log(EFI_HANDLE image,EFI_SYSTEM_TABLE *st,CHAR16 saved[64
     s=st->BootServices->HandleProtocol(loaded->DeviceHandle,&fs_guid,(VOID**)&fs);
     if(EFI_ERROR(s) || !fs) return EFI_NOT_FOUND;
     s=fs->OpenVolume(fs,&root);if(EFI_ERROR(s) || !root) return EFI_NOT_FOUND;
+    s=ensure_log_directory(root);
+    if(EFI_ERROR(s)){root->Close(root);return s;}
     for(i=0;i<1000;i++) {
         UINTN j;for(j=0;j<sizeof(prefix)/sizeof(prefix[0]);j++) name[j]=prefix[j];
         name[17]=(CHAR16)('0'+i/100);name[18]=(CHAR16)('0'+(i/10)%10);name[19]=(CHAR16)('0'+i%10);

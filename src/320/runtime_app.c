@@ -363,6 +363,8 @@ static EFI_STATUS choose_route(int *normal,int *cancel) {
 EFI_STATUS EFIAPI EfiMain(EFI_HANDLE image,EFI_SYSTEM_TABLE *st) {
     EFI_STATUS s,watchdog;CHAR16 saved[64]={0};EFI_INPUT_KEY key;UINTN which=0;int normal=0,cancel=0;
     if(!st || !st->BootServices)return EFI_INVALID_PARAMETER;
+    if (!image || !st->BootServices->LocateProtocol || !identity(st->BootServices))
+        return EFI_UNSUPPORTED;
     screen=st;boot=st->BootServices;
     line(L"G615 RUNTIME v13 STARTED - experimental native Setup route.\r\n");
     /* Capture this status in RAM first; save_log then flushes the captured

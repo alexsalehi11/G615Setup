@@ -13,6 +13,7 @@ function Invoke-HostCheck([string]$Test,[string]$IncludePath,[string]$Expected) 
     if ($LASTEXITCODE) { throw "$Test failed: $LASTEXITCODE" }
 }
 Invoke-HostCheck oem_parser_check $src
+Invoke-HostCheck portable $src
 foreach($bios in '320','321') {
     Invoke-HostCheck identity_check "$src/$bios" "G615JPR.$bios"
     $image=& "$PSScriptRoot/Build.ps1" -Bios $bios -ZigPath $ZigPath -Edk2Path $Edk2Path
@@ -23,3 +24,10 @@ foreach($bios in '320','321') {
     }
     "BIOS $bios - x64 EFI menu validated - $($image.SHA256)"
 }
+
+$auto=& "$PSScriptRoot/Build.ps1" -ZigPath $ZigPath -Edk2Path $Edk2Path
+$text=[Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes($auto.Path))
+foreach ($version in '320','321') {
+    if (!$text.Contains("G615JPR BIOS $version - choose a BIOS interface")) {throw "Missing target $version"}
+}
+"Auto x64 image validated - $($auto.SHA256)"

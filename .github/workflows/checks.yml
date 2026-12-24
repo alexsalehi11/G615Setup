@@ -28,3 +28,6 @@ jobs:
       - name: Run host tests and compile both targets
         shell: pwsh
         run: ./Test.ps1 -ZigPath ./build/compiler/ziglang/zig.exe -Edk2Path ./build/edk2
+      - name: Check portable media layout in a temporary folder
+        shell: pwsh
+        run: ./tests/Media.Tests.ps1

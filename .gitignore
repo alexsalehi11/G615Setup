@@ -34,3 +34,9 @@ zig-out/
 **/*Recovery*/
 Thumbs.db
 .DS_Store
+/Profiles/
+*.tmp
+*.bak
+*.bak.*
+*.old
+*.cache
