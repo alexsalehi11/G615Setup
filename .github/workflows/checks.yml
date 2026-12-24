@@ -1,0 +1,30 @@
+name: Offline checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: tianocore/edk2
+          ref: fbe0805b2091393406952e84724188f8c1941837
+          path: build/edk2
+          sparse-checkout: MdePkg/Include
+          persist-credentials: false
+      - name: Install pinned Zig compiler
+        shell: pwsh
+        run: |
+          'ziglang==0.13.0 --hash=sha256:b64b2aa936ebbfeecfbb2611df331a5474edebe1246b98c2f56d6ae4d58b71fc' | Set-Content build/zig-pinned.txt
+          python -m pip install --no-deps --only-binary=:all: --require-hashes --target build/compiler -r build/zig-pinned.txt
+      - name: Run host tests and compile both targets
+        shell: pwsh
+        run: ./Test.ps1 -ZigPath ./build/compiler/ziglang/zig.exe -Edk2Path ./build/edk2
