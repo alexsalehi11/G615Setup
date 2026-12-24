@@ -13,6 +13,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Verify USB guards without physical disks
+        shell: pwsh
+        run: ./Test-Usb.ps1
       - uses: actions/checkout@v4
         with:
           repository: tianocore/edk2

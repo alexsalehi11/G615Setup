@@ -22,6 +22,7 @@ foreach($bios in '320','321') {
     foreach($line in "G615JPR BIOS $bios - choose a BIOS interface",'1 - Hidden BIOS menus','2 - Normal ASUS BIOS','0 - Exit USB') {
         if (!$strings.Contains($line)) { throw "Missing menu text: $line" }
     }
+    if ($strings.Contains('3 - Run optional G615UV') -ne ($bios -eq '321')) {throw 'Unexpected USB integration menu'}
     "BIOS $bios - x64 EFI menu validated - $($image.SHA256)"
 }
 

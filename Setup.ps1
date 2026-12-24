@@ -3,7 +3,7 @@
 param([string]$ZigPath,[string]$Edk2Path,[switch]$Download,[switch]$NonInteractive,[ValidatePattern('^[A-Za-z]$')][string]$UsbDrive)
 $ErrorActionPreference='Stop'
 if([Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)){
-    throw 'Run setup as a standard user. Setup never requires elevation.'
+    throw 'Run setup as a standard user. Only the optional format step requests elevation.'
 }
 . "$PSScriptRoot/Tools.ps1"
 if(!$NonInteractive -and !$Download -and (!$ZigPath -or !$Edk2Path)){
@@ -15,25 +15,23 @@ $image=& "$PSScriptRoot/Build.ps1" @tools
 $folder=Join-Path $PSScriptRoot ('build/Media-'+$image.SHA256.Substring(0,12))
 New-G615Media $folder $image
 Write-Host "Verified USB layout: $folder"
-if(!$NonInteractive -and !$UsbDrive){
-    $available=@([IO.DriveInfo]::GetDrives()|Where-Object {$_.DriveType -eq 'Removable' -and $_.IsReady -and $_.DriveFormat -eq 'FAT32'})
-    if($available.Count){
-        Write-Host ('Removable FAT32 candidates: '+($available.Name -join ', '))
-        $answer=(Read-Host 'Drive letter to copy to, or Enter to keep just the folder').Trim().TrimEnd(':')
-        if(!$answer){return}
-        if($answer -notmatch '^[A-Za-z]$'){throw 'Expected one drive letter.'}
-        $UsbDrive=$answer
-    }
+if($NonInteractive){
+    if($UsbDrive){throw 'USB installation is interactive only.'}
+    return
 }
-if($UsbDrive){
-    if($NonInteractive){throw 'Physical USB copying requires interactive confirmation.'}
-    $drive=[IO.DriveInfo]::new($UsbDrive+':\')
-    if(!$drive.IsReady -or $drive.DriveType -ne 'Removable' -or $drive.DriveFormat -ne 'FAT32'){throw 'Choose a removable FAT32 volume.'}
-    $part=Get-Partition -DriveLetter $UsbDrive
-    $disk=Get-Disk -Number $part.DiskNumber
-    if($disk.BusType -ne 'USB' -or $disk.IsSystem -or $disk.IsBoot -or $disk.IsReadOnly){throw 'Expected a writable non-system USB disk.'}
-    if((Read-Host "Copy G615Setup to $($drive.Name) $($drive.VolumeLabel)? Type COPY to confirm") -cne 'COPY'){return}
-    if((Get-Partition -DriveLetter $UsbDrive).DiskNumber -ne $part.DiskNumber){throw 'Device changed.'}
-    New-G615Media $drive.RootDirectory.FullName $image
-    Write-Host 'Copy verified. No formatting, boot order or security changes.'
+. "$PSScriptRoot/Usb.ps1"
+$action=Read-Host '[C] Copy to FAT32 USB, [F] quick format USB then copy, Enter for local files only'
+if(!$action -and $UsbDrive){$action='C'}
+if($action -notin 'C','F'){return}
+Get-Volume | Where-Object DriveType -eq Removable | Format-Table DriveLetter,FileSystemLabel,FileSystem,Size
+if(!$UsbDrive){$UsbDrive=(Read-Host 'USB letter').Trim().TrimEnd(':')}
+$target=Get-G615Usb $UsbDrive -Erase:($action -eq 'F')
+if($action -eq 'F'){
+    Write-Warning "Erase all files on $($target.Description), including any G615UV installation?"
+    if((Read-Host 'Type FORMAT to request the administrator confirmation') -cne 'FORMAT'){return}
+    Invoke-G615Admin 'FormatUsb.ps1' @($UsbDrive,$target.Id)
 }
+if((Read-Host "Install G615Setup on $($target.Description)? Type COPY") -cne 'COPY'){return}
+if((Get-G615Usb $UsbDrive).Id -ne $target.Id){throw 'USB changed.'}
+New-G615Media ($UsbDrive+':\') $image
+Write-Host 'G615Setup verified. To add G615UV, choose USB in its setup without reformatting.'
